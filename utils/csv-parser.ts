@@ -4,6 +4,7 @@ import { csvData } from "@/assets/flashcards.js";
 export interface FlashCardData {
   question: string;
   answer: string;
+  isReversed?: boolean; // true if showing column2 → column1, false if column1 → column2
 }
 
 export function parseCSV(csvContent: string): FlashCardData[] {
@@ -20,6 +21,7 @@ export function parseCSV(csvContent: string): FlashCardData[] {
       cards.push({
         question: columns[0],
         answer: columns[1],
+        isReversed: false, // Default to normal direction
       });
     }
   }
@@ -37,10 +39,31 @@ function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
-// Get flash card data from the actual CSV file (randomized)
+// Randomize the direction of flash cards (Korean→English or English→Korean)
+function randomizeDirections(cards: FlashCardData[]): FlashCardData[] {
+  return cards.map((card) => {
+    const shouldReverse = Math.random() < 0.5; // 50% chance to reverse
+
+    if (shouldReverse) {
+      return {
+        question: card.answer, // Swap: answer becomes question
+        answer: card.question, // Swap: question becomes answer
+        isReversed: true,
+      };
+    } else {
+      return {
+        ...card,
+        isReversed: false,
+      };
+    }
+  });
+}
+
+// Get flash card data from the actual CSV file (randomized order and direction)
 export function getFlashCardData(): FlashCardData[] {
   const cards = parseCSV(csvData);
-  return shuffleArray(cards);
+  const randomizedDirections = randomizeDirections(cards);
+  return shuffleArray(randomizedDirections);
 }
 
 // Get flash card data in original order (not randomized)
@@ -53,7 +76,10 @@ export function parseCSVFile(fileContent: string): FlashCardData[] {
   return parseCSV(fileContent);
 }
 
-// Shuffle existing flash cards array
+// Shuffle existing flash cards array and re-randomize directions
 export function shuffleFlashCards(cards: FlashCardData[]): FlashCardData[] {
-  return shuffleArray(cards);
+  // First get the original CSV data to re-randomize directions
+  const originalCards = parseCSV(csvData);
+  const randomizedDirections = randomizeDirections(originalCards);
+  return shuffleArray(randomizedDirections);
 }

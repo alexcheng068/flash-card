@@ -12,16 +12,19 @@ import { SafeAreaView, StyleSheet, TouchableOpacity, View } from "react-native";
 export default function HomeScreen() {
   const [cards, setCards] = useState<FlashCardData[]>(getFlashCardData());
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [resetFlipTrigger, setResetFlipTrigger] = useState(0);
 
   const handleNext = () => {
     if (currentCardIndex < cards.length - 1) {
       setCurrentCardIndex(currentCardIndex + 1);
+      setResetFlipTrigger((prev) => prev + 1); // Trigger reset to question side
     }
   };
 
   const handlePrevious = () => {
     if (currentCardIndex > 0) {
       setCurrentCardIndex(currentCardIndex - 1);
+      setResetFlipTrigger((prev) => prev + 1); // Trigger reset to question side
     }
   };
 
@@ -29,6 +32,7 @@ export default function HomeScreen() {
     const shuffledCards = shuffleFlashCards(cards);
     setCards(shuffledCards);
     setCurrentCardIndex(0); // Reset to first card
+    setResetFlipTrigger((prev) => prev + 1); // Reset to question side
   };
 
   const currentCard = cards[currentCardIndex];
@@ -55,6 +59,7 @@ export default function HomeScreen() {
           <FlashCard
             question={currentCard.question}
             answer={currentCard.answer}
+            resetFlip={resetFlipTrigger}
           />
         )}
       </View>

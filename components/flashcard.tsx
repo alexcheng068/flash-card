@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { ThemedText } from "./themed-text";
 import { ThemedView } from "./themed-view";
@@ -6,10 +6,18 @@ import { ThemedView } from "./themed-view";
 interface FlashCardProps {
   question: string;
   answer: string;
+  resetFlip?: number; // New prop to trigger reset to question side (changes when reset needed)
 }
 
-export function FlashCard({ question, answer }: FlashCardProps) {
+export function FlashCard({ question, answer, resetFlip }: FlashCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
+
+  // Reset to question side when resetFlip changes
+  useEffect(() => {
+    if (resetFlip !== undefined) {
+      setIsFlipped(false);
+    }
+  }, [resetFlip]);
 
   const handleCardPress = () => {
     setIsFlipped(!isFlipped);
